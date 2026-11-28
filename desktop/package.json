@@ -1,0 +1,53 @@
+{
+  "name": "jessper-desktop",
+  "productName": "Jessper",
+  "version": "1.0.0",
+  "description": "Jessper para Windows: samples, SF2 y Kontakt (NKI) para tocar en vivo",
+  "main": "main.js",
+  "author": "Jessper",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "copiar-web": "node scripts/copiar-web.js",
+    "start": "npm run copiar-web && electron .",
+    "dist": "npm run copiar-web && electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.jessper.desktop",
+    "productName": "Jessper",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "build/icon.png",
+      "web/**/*"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Jessper",
+      "artifactName": "Jessper-Instalador-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Jessper-Portable-${version}.exe"
+    },
+    "electronDist": "node_modules/electron/dist"
+  }
+}
