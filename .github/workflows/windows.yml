@@ -1,0 +1,54 @@
+name: Compilar Jessper para Windows (.exe)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Guardar descargas de Electron en caché
+        uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/electron/Cache
+          key: electron-${{ runner.os }}-${{ hashFiles('desktop/package.json') }}
+
+      # GitHub a veces corta la descarga de Electron (115 MB): se reintenta hasta 3 veces.
+      - name: Instalar Electron y electron-builder
+        shell: bash
+        run: |
+          for i in 1 2 3; do
+            npm install --no-audit --no-fund && exit 0
+            echo "Intento $i falló; reintentando en 15 s..."; sleep 15
+          done
+          exit 1
+
+      - name: Compilar instalador y versión portable
+        shell: bash
+        run: |
+          for i in 1 2 3; do
+            npm run dist && exit 0
+            echo "Intento $i falló; reintentando en 15 s..."; sleep 15
+          done
+          exit 1
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Subir los .exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jessper-Windows
+          path: desktop/dist/*.exe
+          if-no-files-found: error
